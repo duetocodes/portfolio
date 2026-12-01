@@ -13,10 +13,64 @@
   </url>
 
   <url>
+    <loc>https://duetocodes.com/th</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/tr</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/zh</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com" />
+  </url>
+
+  <url>
     <loc>https://duetocodes.com/projects</loc>
     <lastmod>2025-09-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/th/projects</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/tr/projects</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/zh/projects</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects" />
     <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects" />
     <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects" />
@@ -35,11 +89,65 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/treasury-yield-visualiser" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/treasury-yield-visualiser" />
   </url>
+
+  <url>
+    <loc>https://duetocodes.com/th/projects/treasury-yield-visualiser</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/treasury-yield-visualiser" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/treasury-yield-visualiser" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/treasury-yield-visualiser" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/treasury-yield-visualiser" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/treasury-yield-visualiser" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/tr/projects/treasury-yield-visualiser</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/treasury-yield-visualiser" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/treasury-yield-visualiser" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/treasury-yield-visualiser" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/treasury-yield-visualiser" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/treasury-yield-visualiser" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/zh/projects/treasury-yield-visualiser</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/treasury-yield-visualiser" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/treasury-yield-visualiser" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/treasury-yield-visualiser" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/treasury-yield-visualiser" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/treasury-yield-visualiser" />
+  </url>
   <url>
     <loc>https://duetocodes.com/projects/currency-converter</loc>
     <lastmod>2025-08-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/currency-converter" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/currency-converter" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/currency-converter" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/currency-converter" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/currency-converter" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/th/projects/currency-converter</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/currency-converter" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/currency-converter" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/currency-converter" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/currency-converter" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/currency-converter" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/tr/projects/currency-converter</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/currency-converter" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/currency-converter" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/currency-converter" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/currency-converter" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/currency-converter" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/zh/projects/currency-converter</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/currency-converter" />
     <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/currency-converter" />
     <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/currency-converter" />
@@ -57,11 +165,65 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/typing-game" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/typing-game" />
   </url>
+
+  <url>
+    <loc>https://duetocodes.com/th/projects/typing-game</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/typing-game" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/typing-game" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/typing-game" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/typing-game" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/typing-game" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/tr/projects/typing-game</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/typing-game" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/typing-game" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/typing-game" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/typing-game" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/typing-game" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/zh/projects/typing-game</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/typing-game" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/typing-game" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/typing-game" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/typing-game" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/typing-game" />
+  </url>
   <url>
     <loc>https://duetocodes.com/projects/know-your-viewport</loc>
     <lastmod>2025-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/know-your-viewport" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/know-your-viewport" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/know-your-viewport" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/know-your-viewport" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/know-your-viewport" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/th/projects/know-your-viewport</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/know-your-viewport" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/know-your-viewport" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/know-your-viewport" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/know-your-viewport" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/know-your-viewport" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/tr/projects/know-your-viewport</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/know-your-viewport" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/know-your-viewport" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/know-your-viewport" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/know-your-viewport" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/know-your-viewport" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/zh/projects/know-your-viewport</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/know-your-viewport" />
     <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/know-your-viewport" />
     <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/know-your-viewport" />
@@ -81,10 +243,64 @@
   </url>
 
   <url>
+    <loc>https://duetocodes.com/th/projects/cloudflare-turnstile-demo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/cloudflare-turnstile-demo" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/cloudflare-turnstile-demo" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/cloudflare-turnstile-demo" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/cloudflare-turnstile-demo" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/cloudflare-turnstile-demo" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/tr/projects/cloudflare-turnstile-demo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/cloudflare-turnstile-demo" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/cloudflare-turnstile-demo" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/cloudflare-turnstile-demo" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/cloudflare-turnstile-demo" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/cloudflare-turnstile-demo" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/zh/projects/cloudflare-turnstile-demo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/projects/cloudflare-turnstile-demo" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/projects/cloudflare-turnstile-demo" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/projects/cloudflare-turnstile-demo" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/projects/cloudflare-turnstile-demo" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/projects/cloudflare-turnstile-demo" />
+  </url>
+
+  <url>
     <loc>https://duetocodes.com/tech-stacks</loc>
     <lastmod>2025-08-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/tech-stacks" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/tech-stacks" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/tech-stacks" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/tech-stacks" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/tech-stacks" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/th/tech-stacks</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/tech-stacks" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/tech-stacks" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/tech-stacks" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/tech-stacks" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/tech-stacks" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/tr/tech-stacks</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/tech-stacks" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/tech-stacks" />
+    <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/tech-stacks" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://duetocodes.com/zh/tech-stacks" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duetocodes.com/tech-stacks" />
+  </url>
+
+  <url>
+    <loc>https://duetocodes.com/zh/tech-stacks</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://duetocodes.com/tech-stacks" />
     <xhtml:link rel="alternate" hreflang="th" href="https://duetocodes.com/th/tech-stacks" />
     <xhtml:link rel="alternate" hreflang="tr" href="https://duetocodes.com/tr/tech-stacks" />
