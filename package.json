@@ -22,15 +22,15 @@
     "@cloudinary/url-gen": "^1.22.0",
     "@comark/nuxt": "^0.5.0",
     "@nuxt/ui": "^4.8.1",
-    "@nuxtjs/i18n": "^10.4.1",
+    "@nuxtjs/i18n": "^10.7.0",
     "@vercel/analytics": "^1.5.0",
-    "nuxt": "^4.4.6",
+    "nuxt": "~4.4.7",
     "nuxt-charts": "^2.1.4",
     "openai": "^6.45.0",
     "tailwindcss": "^4.3.0",
-    "vue": "^3.5.13",
+    "vue": "^3.5.46",
     "vue-router": "^4.5.1",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@iconify-json/material-symbols": "^1.2.79",
@@ -44,7 +44,7 @@
     "husky": "^9.1.7",
     "typescript": "^6.0.3",
     "vercel": "^59.10.0",
-    "vitest": "^4.0.18",
+    "vitest": "^4.1.11",
     "vue-tsc": "^3.3.6"
   }
 }
