@@ -107,7 +107,7 @@ export default defineNuxtConfig({
   i18n: {
     baseUrl: 'https://duetocodes.com',
     defaultLocale: i18nDefaultLocale,
-    locales: i18nLocales,
+    locales: [...i18nLocales],
     strategy: 'prefix_except_default',
     detectBrowserLanguage: {
       cookieKey: 'dtc-pref-locale',
