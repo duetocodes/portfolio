@@ -64,7 +64,8 @@ This is my personal portfolio site: duetocodes.com
 - `i18n/locales/` contains flat locale JSON files. Treat `i18n/locales/en.json` as the source of truth for keys and placeholders.
 
 ## External Services and Environment Variables
-- Strapi backs portfolio content through the `/api/about-me`, `/api/projects`, and `/api/tech-stacks` proxy routes. Configure `NUXT_STRAPI_API_BASE` and `NUXT_STRAPI_READ_ONLY_TOKEN`.
+- Strapi backs portfolio content through the `/api/about-me`, `/api/projects`, `/api/projects/:slugId`, and `/api/tech-stacks` proxy routes. Configure `NUXT_STRAPI_API_BASE` and `NUXT_STRAPI_READ_ONLY_TOKEN`.
+- Cloudinary serves portfolio images and tech stack icons. Configure `NUXT_PUBLIC_CLOUDINARY_CLOUD_NAME`.
 - Wise backs the currency converter through `/api/wise-currencies` and `/api/wise-rates`. Configure `NUXT_WISE_SANDBOX_API_BASE` and `NUXT_WISE_SANDBOX_READ_ONLY_TOKEN`.
 - OpenAI backs the typing-game passage and coaching feedback routes. Configure `NUXT_OPENAI_API_KEY` for the build and runtime. Prerendering the typing game fetches its starting passage.
 - The treasury-yield visualiser fetches historical CSV data and scrapes recent yield data from `home.treasury.gov`.
@@ -83,7 +84,7 @@ This is my personal portfolio site: duetocodes.com
 - Preserve existing URL structures.
 - Do not rename routes without explanation.
 - Locale routes must remain consistent across languages.
-- Add new public routes to `basePrerenderRoutes` in `nuxt.config.ts` and update the checked-in `public/sitemap.xml` with the canonical URL and language alternates.
+- Add new public routes to `basePrerenderRoutes` in `nuxt.config.ts`. In `public/sitemap.xml`, add a `<url>` entry for each locale's canonical URL, with the same complete set of language alternates on each entry.
 - Consider SEO impact before introducing dynamic routes.
 
 ## i18n Rules
