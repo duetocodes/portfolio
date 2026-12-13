@@ -68,6 +68,8 @@
   "Loading": "Loading",
   "NoData": "No data",
   "DataThrough": "Data through {date}",
+  "TreasuryChartData": "Chart data",
+  "TreasuryChartDataMayBeMissing": "Some data may be missing, so you might see gaps in the chart lines.",
   "List": "List",
   "Rates": "Rates",
   "ItemNotFound": "{item} not found",

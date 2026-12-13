@@ -68,6 +68,8 @@
   "Loading": "Yükleniyor",
   "NoData": "Veri yok",
   "DataThrough": "Verilerin son tarihi {date}",
+  "TreasuryChartData": "Grafik verileri",
+  "TreasuryChartDataMayBeMissing": "Bazı veriler eksik olabilir. Bu nedenle grafik çizgilerinde boşluklar görebilirsiniz.",
   "List": "Liste",
   "Rates": "Kurlar",
   "ItemNotFound": "{item} bulunamadı",

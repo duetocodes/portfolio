@@ -64,7 +64,8 @@ Apply the checklist for each feature the change affects. Report which cases were
 
 - Exercise both Year and Month modes with historical, recent, and cross-year ranges, including the 2023–2024 archive boundary. Confirm the 3-month, 2-year, and 10-year yields and spread view use dates in chronological order, with each published date appearing once.
 - Simulate January before Treasury's first release. A range spanning the year boundary shows verified observations through the latest published date, and a January-only range shows **No data**. Confirm **Data through** matches the last plotted observation.
-- Simulate a missing published date, a missing or disagreeing yield, an upstream failure, and a chart-render failure. Confirm the chart stays hidden, the app displays the `AppError` panel, and **Try Again** restores the chart after recovery.
+- Select a range with blank yields, such as December 2008. Confirm that blank yields and their affected spreads show gaps, published zeros plot correctly, and the first blank value in each loaded range triggers one localized warning. Check that changing the date range can trigger a new warning and switching between Standard and Spread shares the warning for the current range.
+- Simulate an upstream load or parse failure and a chart-render failure. Confirm the chart stays hidden, the app displays the `AppError` panel, and **Try Again** restores the chart after recovery.
 
 ### Currency Converter
 
@@ -85,7 +86,7 @@ Apply the checklist for each feature the change affects. Report which cases were
 - Cloudinary serves portfolio images and tech stack icons. Configure `NUXT_PUBLIC_CLOUDINARY_CLOUD_NAME`.
 - Wise backs the currency converter through `/api/wise-currencies` and `/api/wise-rates`. Configure `NUXT_WISE_SANDBOX_API_BASE` and `NUXT_WISE_SANDBOX_READ_ONLY_TOKEN`.
 - OpenAI backs the typing-game passage and coaching feedback routes. Configure `NUXT_OPENAI_API_KEY` for the build and runtime. Prerendering the typing game fetches its starting passage.
-- The Treasury Yield Visualiser fetches official CSVs from `home.treasury.gov`, verifies observations against Treasury's reference CSVs, and uses the latest published date as the cutoff.
+- The Treasury Yield Visualiser reads yields from Treasury's archive CSVs and uses Treasury's latest publication date as the cutoff.
 - Cloudflare Turnstile uses `NUXT_PUBLIC_TURNSTILE_SITE_KEY` for the widget and `NUXT_TURNSTILE_SECRET_KEY` for server-side verification.
 
 ## SEO Rules
@@ -123,6 +124,7 @@ Apply the checklist for each feature the change affects. Report which cases were
 
 ## Editing Conventions
 - Preserve the repository ESLint style: semicolons are required, and existing single-quote usage should remain consistent.
+- Prefer arrow functions for helpers and callbacks where they preserve the required behavior.
 - Keep user-facing strings in all locale files rather than hard-coding translated UI copy in components or pages.
 - When adding a project detail page, update the page metadata, shared navigation/headings where applicable, Strapi content expectations, and locale keys together.
 - Prefer existing Nuxt composables such as `useFetch`, `useSeoMeta`, `useHead`, and runtime config helpers over introducing parallel patterns.

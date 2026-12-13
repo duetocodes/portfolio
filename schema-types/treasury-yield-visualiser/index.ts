@@ -12,9 +12,9 @@ const treasuryCalendarDate = CalendarDateValueSchema.refine(
 
 export const TreasuryChartRowDataSchema = z.object({
   'date': isoDate,
-  '3mth': z.number(),
-  '2yr': z.number(),
-  '10yr': z.number(),
+  '3mth': z.number().nullable(),
+  '2yr': z.number().nullable(),
+  '10yr': z.number().nullable(),
 });
 export type TreasuryChartRowData = z.infer<typeof TreasuryChartRowDataSchema>;
 
