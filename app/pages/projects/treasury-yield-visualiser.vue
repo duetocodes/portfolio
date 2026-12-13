@@ -3,10 +3,10 @@
     <AppLoadingIndicator :is-loading="statusChart === 'pending' && !errorChart" />
 
     <AppError
-      :has-error="statusChart === 'error' || Boolean(errorChart)"
+      :has-error="statusChart === 'error' || hasChartRenderError"
       :error="errorChart"
       :status="statusChart"
-      @try-again="refresh" />
+      @try-again="loadChart" />
 
     <template v-if="chart">
       <Comark
@@ -116,21 +116,36 @@
         </div>
       </div>
 
-      <LineChart
-        v-if="chartDataComputed?.length"
-        class="mt-4"
-        :data="chartDataComputed"
-        :categories="categories"
-        :height="500"
-        :x-num-ticks="4"
-        :y-num-ticks="4"
-        :x-tick-line="true"
-        :y-tick-line="true"
-        x-domain-line
-        y-domain-line
-        :legend-position="LegendPosition.Top"
-        :x-formatter="xFormatter"
-        y-label="%" />
+      <template v-if="statusChart === 'success' && !hasChartRenderError">
+        <ChartErrorBoundary
+          v-if="lastPlottedDate"
+          @error="hasChartRenderError = true">
+          <p class="mt-4 text-sm text-muted">
+            {{ $t('DataThrough', { date: formatChartDate(lastPlottedDate) }) }}
+          </p>
+          <LineChart
+            class="mt-4"
+            :data="chartDataComputed"
+            :categories="categories"
+            :height="500"
+            :x-num-ticks="4"
+            :y-num-ticks="4"
+            :x-tick-line="true"
+            :y-tick-line="true"
+            x-domain-line
+            y-domain-line
+            :legend-position="LegendPosition.Top"
+            :x-formatter="xFormatter"
+            :tooltip-title-formatter="row => formatChartDate(row?.date)"
+            y-label="%" />
+        </ChartErrorBoundary>
+        <p
+          v-else
+          class="mt-4 text-muted"
+          role="status">
+          {{ TEXTS.NoData }}
+        </p>
+      </template>
     </template>
   </div>
 </template>
@@ -139,11 +154,12 @@
 import { Cloudinary } from '@cloudinary/url-gen';
 import { CalendarDate, getLocalTimeZone } from '@internationalized/date';
 import type { TabsItem } from '@nuxt/ui';
-import type { PickerTypeRange, ProjectItemData, ProjectItemPageMeta, ProjectSlugID } from '~~/schema-types/shared';
+import type { ProjectItemData, ProjectItemPageMeta, ProjectSlugID } from '~~/schema-types/shared';
 import type {
   TreasuryChartRowData,
   TreasuryYieldPayload,
 } from '~~/schema-types/treasury-yield-visualiser';
+import { TreasuryChartRowDataSchema } from '~~/schema-types/treasury-yield-visualiser';
 
 const SLUG_ID: ProjectSlugID = 'treasury-yield-visualiser';
 
@@ -157,6 +173,7 @@ const { t: $t, locale, localeProperties } = useI18n();
 const { TEXTS } = useNonReactiveTranslation();
 const config = useRuntimeConfig();
 const route = useRoute();
+const toast = useToast();
 
 const cloudinary = new Cloudinary({
   cloud: {
@@ -190,6 +207,7 @@ const picker = shallowRef({
 });
 
 const tabIndex = ref('0'); // default to 'Year', string by default
+const searchBy = computed(() => tabIndex.value === '0' ? 0 : 1);
 const tabItems = computed<TabsItem[]>(() => [
   {
     label: TEXTS.Year,
@@ -214,10 +232,10 @@ const {
     watch: false,
     server: false,
     immediate: false,
-    onRequest({ options }) {
+    onRequest: ({ options }) => {
       if (picker.value.start && picker.value.end) {
         options.body = {
-          searchBy: Number(tabIndex.value),
+          searchBy: searchBy.value,
           from: {
             year: picker.value.start.year,
             month: picker.value.start.month,
@@ -231,18 +249,30 @@ const {
         } satisfies TreasuryYieldPayload;
       }
     },
-    onResponse({ response }) {
-      if (Array.isArray(response._data)) {
-        response._data = response._data.map((item) => {
-          return {
-            ...item,
-            date: getLocalisedDate(item.date),
-          };
-        });
+    onResponse: ({ response }) => {
+      if (response.ok) {
+        const result = TreasuryChartRowDataSchema.array().safeParse(response._data);
+        if (!result.success) {
+          throw createError({ statusCode: 502, message: $t('UnexpectedErrorOccurred') });
+        }
+        response._data = result.data;
       }
     },
   },
 );
+
+const ChartErrorBoundary = defineComponent({
+  emits: ['error'],
+  setup: (_, { emit, slots }) => {
+    onErrorCaptured(() => {
+      emit('error');
+      return false;
+    });
+    return () => slots.default?.();
+  },
+});
+
+const hasChartRenderError = ref(false);
 
 const {
   // non-crucial data
@@ -369,19 +399,33 @@ const categories = computed(() => {
   return obj;
 });
 
-const chartDataComputed = computed(() => {
-  const data = isSpread.value ? spreadDataComputed.value : chart.value;
-  return (data ?? []) as TreasuryChartRowData[];
-});
+const spread = (longYield: number | null, shortYield: number | null) => {
+  if (longYield === null || shortYield === null) return undefined;
+  return Number((longYield - shortYield).toFixed(2));
+};
 
-const spreadDataComputed = computed(() => {
-  return (chart.value ?? []).map(item => ({
-    'date': item.date,
-    '2yr3mth': Number((item['2yr'] - item['3mth']).toFixed(2)),
-    '10yr3mth': Number((item['10yr'] - item['3mth']).toFixed(2)),
-    '10yr2yr': Number((item['10yr'] - item['2yr']).toFixed(2)),
-  }));
-});
+const getTreasuryChartRows = (rows: TreasuryChartRowData[], showSpreads: boolean) => {
+  return rows.map(row => showSpreads
+    ? {
+        'date': row.date,
+        '2yr3mth': spread(row['2yr'], row['3mth']),
+        '10yr3mth': spread(row['10yr'], row['3mth']),
+        '10yr2yr': spread(row['10yr'], row['2yr']),
+      }
+    : {
+        'date': row.date,
+        '3mth': row['3mth'] ?? undefined,
+        '2yr': row['2yr'] ?? undefined,
+        '10yr': row['10yr'] ?? undefined,
+      });
+};
+
+const chartDataComputed = computed(() => getTreasuryChartRows(chart.value ?? [], isSpread.value));
+const lastPlottedDate = computed(() =>
+  chartDataComputed.value.findLast(row => Object.entries(row).some(
+    ([series, value]) => typeof value === 'number' && Object.hasOwn(categories.value, series),
+  ))?.date,
+);
 
 const pickerLabel = computed((): string => {
   let from = '';
@@ -424,45 +468,80 @@ const disabledMonths = (cal: CalendarDate) => {
   return false;
 };
 
-const previousPicker = ref<PickerTypeRange | null>(null);
+const selectionKey = computed(() => {
+  const { start, end } = picker.value;
+  return searchBy.value === 0
+    ? `year:${start?.year}:${end?.year}`
+    : `month:${start?.year}-${start?.month}:${end?.year}-${end?.month}`;
+});
+let lastRequestedSelection = '';
+let chartRequestId = 0;
+let rangeWarningToastId: string | number | undefined;
+
+const createTreasuryRangeWarning = () => {
+  let previousRange: string | undefined;
+  let warned = false;
+
+  return (range: string, rows: TreasuryChartRowData[]) => {
+    if (range !== previousRange) {
+      previousRange = range;
+      warned = false;
+    }
+    if (warned || !rows.some(row =>
+      row['3mth'] === null || row['2yr'] === null || row['10yr'] === null,
+    )) return false;
+
+    warned = true;
+    return true;
+  };
+};
+
+const shouldWarnForRange = createTreasuryRangeWarning();
+
+const loadChart = async () => {
+  const range = selectionKey.value;
+  const requestId = ++chartRequestId;
+  if (range !== lastRequestedSelection && rangeWarningToastId !== undefined) {
+    toast.remove(rangeWarningToastId);
+    rangeWarningToastId = undefined;
+  }
+  lastRequestedSelection = range;
+  hasChartRenderError.value = false;
+  await refresh();
+  await nextTick();
+
+  if (requestId !== chartRequestId || statusChart.value !== 'success' || !chart.value) return;
+
+  if (!hasChartRenderError.value && shouldWarnForRange(range, chart.value)) {
+    rangeWarningToastId = toast.add({
+      title: $t('TreasuryChartData'),
+      description: $t('TreasuryChartDataMayBeMissing'),
+      color: 'warning',
+      icon: 'material-symbols:warning-outline-rounded',
+      ui: { icon: 'text-orange-600 dark:text-orange-400' },
+      progress: { ui: { indicator: 'bg-orange-500' } },
+    }).id;
+  }
+};
 
 const onUpdateOpen = (isOpen: boolean) => {
-  if (!isOpen && picker.value.start && picker.value.end) {
-    // Only refresh if picker actually changed
-    const changed =
-      !previousPicker.value ||
-      picker.value.start.year !== previousPicker.value.start?.year ||
-      picker.value.start.month !== previousPicker.value.start?.month ||
-      picker.value.end.year !== previousPicker.value.end?.year ||
-      picker.value.end.month !== previousPicker.value.end?.month;
-
-    if (changed)
-      refresh();
-
-    // Update previousPicker snapshot
-    previousPicker.value = {
-      start: picker.value.start,
-      end: picker.value.end,
-    };
+  if (!isOpen && picker.value.start && picker.value.end && lastRequestedSelection !== selectionKey.value) {
+    loadChart();
   }
 };
 
-const xFormatter = (index: number): string => {
-  const data = toRaw(chart.value);
-
-  if (data && typeof data[index]?.date === 'string') {
-    return data[index].date;
-  }
-  return '--';
-};
-
-const getLocalisedDate = (iso: string) => new Date(iso).toLocaleDateString((localeProperties.value.dateLocale || 'en-GB') as string, {
+const dateFormatter = computed(() => new Intl.DateTimeFormat((localeProperties.value.dateLocale || 'en-GB') as string, {
   year: 'numeric',
   month: 'short',
   day: 'numeric',
-});
+  timeZone: 'UTC',
+}));
+const formatChartDate = (date?: string) => date ? dateFormatter.value.format(new Date(date)) : '--';
+const xFormatter = (index: number) => formatChartDate(chart.value?.[index]?.date);
 
-onMounted(() => {
-  refresh(); // ensures an updated chart on page land
+onMounted(loadChart);
+onUnmounted(() => {
+  chartRequestId++;
+  if (rangeWarningToastId !== undefined) toast.remove(rangeWarningToastId);
 });
 </script>

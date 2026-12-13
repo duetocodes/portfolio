@@ -51,8 +51,8 @@ const props = withDefaults(defineProps<{
 const emits = defineEmits(['try-again']);
 
 const err = computed(() => ({
-  code: props.error?.statusCode ?? props.error?.data.statusCode ?? TEXTS.Unknown,
-  message: props.error?.data.message || props.error?.statusMessage || props.error?.data.statusMessage || TEXTS.UnexpectedErrorOccurred,
+  code: props.error?.statusCode ?? props.error?.data?.statusCode ?? TEXTS.Unknown,
+  message: props.error?.data?.message || props.error?.statusMessage || props.error?.data?.statusMessage || TEXTS.UnexpectedErrorOccurred,
 }));
 </script>
 

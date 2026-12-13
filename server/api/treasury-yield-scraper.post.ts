@@ -1,219 +1,129 @@
-import type { FetchError } from 'ofetch';
+import { CalendarDate, endOfMonth, endOfYear, startOfMonth, startOfYear } from '@internationalized/date';
+import { z } from 'zod';
 import type { TreasuryChartRowData } from '~~/schema-types/treasury-yield-visualiser';
-import { TreasuryYieldPayloadSchema } from '~~/schema-types/treasury-yield-visualiser';
-import type { CalendarDateValue } from '~~/schema-types/shared';
-import {
-  CalendarDate,
-  parseDate,
-  startOfYear,
-  endOfYear,
-  startOfMonth,
-  endOfMonth,
-} from '@internationalized/date';
+import { TreasuryChartRowDataSchema, TreasuryYieldPayloadSchema } from '~~/schema-types/treasury-yield-visualiser';
+
+const TREASURY_URL = 'https://home.treasury.gov';
+const ARCHIVE_PATH = '/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives';
+const ARCHIVE_FIRST_YEAR = 1990;
+const ARCHIVE_LAST_YEAR = 2023;
+const latestPublicationSchema = z.object({
+  complete: z.literal(true),
+  legacy_type: z.literal('daily_treasury_yield_curve'),
+  effective_date: TreasuryChartRowDataSchema.shape.date,
+});
+
+type Period = {
+  firstYear: number
+  lastYear: number
+};
 
 export default defineEventHandler(async (event) => {
-  // explicitly throw error with .parse (validation failed)
-  const query = await readValidatedBody(event, TreasuryYieldPayloadSchema.parse);
+  const { from, to, searchBy } = await readValidatedBody(event, TreasuryYieldPayloadSchema.parse);
+  const fromDate = new CalendarDate(from.year, from.month, from.day);
+  const toDate = new CalendarDate(to.year, to.month, to.day);
+  const start = (searchBy === 0 ? startOfYear(fromDate) : startOfMonth(fromDate)).toString();
+  const requestedEnd = (searchBy === 0 ? endOfYear(toDate) : endOfMonth(toDate)).toString();
 
   try {
-    if (query.from.year > 2022) {
-      // fetch/scrape only
-      const data: TreasuryChartRowData[] = await fetchByScraping();
-      return getCleanData(query.searchBy, query.from, query.to, data);
-    }
-    else if (query.to.year <= 2022) {
-      // fetch csv only
-      const data: TreasuryChartRowData[] = await fetchCsv();
-      return getCleanData(query.searchBy, query.from, query.to, data);
-    }
-    else {
-      // fetch both and combine
-      return await Promise.all([
-        fetchCsv(),
-        fetchByScraping(),
-      ])
-        .then(res => res[0].concat(res[1]))
-        .then(data => getCleanData(query.searchBy, query.from, query.to, data));
-    }
-  }
-  catch (err) {
-    const error = err as FetchError;
+    if (to.year < ARCHIVE_FIRST_YEAR) return [];
 
+    const publication = await fetchTreasury('/api/rates/daily_treasury_yield_curve/current.json');
+    const { effective_date: publishedThrough } = latestPublicationSchema.parse(await publication.json());
+    const today = new Date().toISOString().slice(0, 10);
+    if (publishedThrough < `${ARCHIVE_FIRST_YEAR}-01-02` || publishedThrough > today) {
+      throw new Error('Invalid Treasury publication date');
+    }
+
+    const end = requestedEnd < publishedThrough ? requestedEnd : publishedThrough;
+    if (start > end) return [];
+
+    const firstYear = Math.max(from.year, ARCHIVE_FIRST_YEAR);
+    const lastYear = Number(end.slice(0, 4));
+    const periods: Period[] = [];
+    if (firstYear <= ARCHIVE_LAST_YEAR) {
+      periods.push({ firstYear: ARCHIVE_FIRST_YEAR, lastYear: ARCHIVE_LAST_YEAR });
+    }
+    for (let year = Math.max(firstYear, ARCHIVE_LAST_YEAR + 1); year <= lastYear; year++) {
+      periods.push({ firstYear: year, lastYear: year });
+    }
+
+    const files = await Promise.all(periods.map(fetchTreasuryCsv));
+    return files.flat()
+      .filter(({ date }) => date >= start && date <= end)
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }
+  catch (cause) {
     throw createError({
-      statusCode: error?.statusCode,
-      statusMessage: error?.statusMessage,
+      statusCode: 502,
+      statusMessage: 'Unable to load Treasury yield data',
+      cause,
     });
   }
 });
 
-// csv
-const fetchCsv = async () => {
-  return fetch(
-    'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-yield-curve-rates-1990-2022.csv',
-    {
-      method: 'GET',
-    },
-  )
-    .then(csv => csv.text())
-    .then(txt => parseCsvToStructuredData(txt));
-};
-const parseCsvToStructuredData = (csvText: string) => {
-  const lines = (csvText).trim().split('\n');
-  const headers = (lines[0] || '').split(',');
-
-  // map headers to indices for quick lookup
-  const idx = {
-    'date': headers.indexOf('Date'),
-    '3mth': headers.indexOf('3 Mo'),
-    '2yr': headers.indexOf('2 Yr'),
-    '10yr': headers.indexOf('10 Yr'),
-  };
-
-  const result = lines.slice(1).map((line) => {
-    const cells = line.split(',');
-
-    // const localisedDate = new Date(cells[idx.date] ?? '').toLocaleDateString(('en-GB') as string, {
-    //   year: 'numeric',
-    //   month: 'short',
-    //   day: 'numeric',
-    // });
-
-    return {
-      'date': toIsoString(cells[idx.date] ?? ''),
-      '3mth': toNumber(cells[idx['3mth']] ?? ''),
-      '2yr': toNumber(cells[idx['2yr']] ?? ''),
-      '10yr': toNumber(cells[idx['10yr']] ?? ''),
-    };
-  });
-  return result;
+const fetchTreasury = async (path: string) => {
+  const response = await fetch(`${TREASURY_URL}${path}`, { signal: AbortSignal.timeout(10_000) });
+  if (!response.ok) {
+    throw new Error(`Treasury resource ${path} returned HTTP ${response.status}`);
+  }
+  return response;
 };
 
-// scrape
-const fetchByScraping = async () => {
-  const yearNow = new Date().getUTCFullYear();
-  const YEAR_TO_SCRAPE_FROM = 2023;
-  const ascending = Array.from(
-    { length: yearNow - YEAR_TO_SCRAPE_FROM + 1 },
-    (_, index) => YEAR_TO_SCRAPE_FROM + index,
-  );
-
-  return Promise.all(
-    ascending.map(year => getPerYearChartData(year.toString())))
-    .then(res => res.flat());
-};
-const getPerYearChartData = async (year: string) => {
-  const BASE_URL = 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value=';
-
-  // no conditional regex as the web already included all yield data per view
-  return $fetch<string>(BASE_URL + year)
-    .then((html) => {
-      const match = html.match(/<tbody>(.*?)<\/tbody>/s); // extract string between tbody
-      const content = match?.[1]?.trim() ?? '';
-      const cleaned = content.replace(/\s+/g, ''); // remove all white spaces
-
-      const chartData: TreasuryChartRowData[] = [...cleaned.matchAll(/<tr>(.*?)<\/tr>/g)].map((rowItem) => {
-        const rowHtml = rowItem[1] ?? '';
-        const date = rowHtml.match(/<timedatetime="([^"]+)"/g)?.[0]?.match(/datetime="(.*?)"/)?.[1];
-        const cell3mth = rowHtml.match(/<tdclass="bc3monthviews-fieldviews-field-field-bc-3month"headers="view-field-bc-3month-table-column">(.*?)<\/td>/g)?.[0]?.match(/>(.*?)<\/td>/)?.[1];
-        const cell2yr = rowHtml.match(/<tdheaders="view-field-bc-2year-table-column"class="views-fieldviews-field-field-bc-2year">(.*?)<\/td>/g)?.[0]?.match(/>(.*?)<\/td>/)?.[1];
-        const cell10yr = rowHtml.match(/<tdheaders="view-field-bc-10year-table-column"class="views-fieldviews-field-field-bc-10year">(.*?)<\/td>/g)?.[0]?.match(/>(.*?)<\/td>/)?.[1];
-
-        return {
-          'date': date?.split('T')[0] ?? '--', // YYYY-MM-DD
-          '3mth': Number(cell3mth),
-          '2yr': Number(cell2yr),
-          '10yr': Number(cell10yr),
-        };
-      });
-      return chartData;
-    });
-};
-
-// helpers
-const getCleanData = (
-  searchBy: number,
-  calFrom: CalendarDateValue,
-  calTo: CalendarDateValue,
-  data: TreasuryChartRowData[],
-) => {
-  const from = new CalendarDate(calFrom.year, calFrom.month, calFrom.day);
-  const to = new CalendarDate(calTo.year, calTo.month, calTo.day);
-  let startIndex = NaN;
-  let endIndex = NaN;
-
-  switch (searchBy) {
-    // by year
-    case 0: {
-      startIndex = findValidStartIndex(startOfYear(from), data);
-      endIndex = findValidEndIndex(endOfYear(to), data);
-      break;
-    }
-    // by month
-    case 1: {
-      startIndex = findValidStartIndex(startOfMonth(from), data);
-      endIndex = findValidEndIndex(endOfMonth(to), data);
-      break;
-    }
-    default: break;
+const fetchTreasuryCsv = async ({ firstYear, lastYear }: Period): Promise<TreasuryChartRowData[]> => {
+  const period = firstYear === lastYear ? String(firstYear) : `${firstYear}-${lastYear}`;
+  const response = await fetchTreasury(`${ARCHIVE_PATH}/par-yield-curve-rates-${period}.csv`);
+  const [header = '', ...lines] = (await response.text()).trim().split(/\r?\n/);
+  const headers = splitCsvLine(header).map(column => column.toLowerCase());
+  const [date = -1, threeMonth = -1, twoYear = -1, tenYear = -1] = ['date', '3 mo', '2 yr', '10 yr'].map(column => headers.indexOf(column));
+  if ([date, threeMonth, twoYear, tenYear].some(index => index < 0)) {
+    throw new Error('Treasury CSV is missing required columns');
   }
 
-  if (startIndex >= 0 && endIndex >= 0) {
-    return data.slice(startIndex, endIndex + 1); // includes final trading day
+  const rows: TreasuryChartRowData[] = [];
+  const seenDates = new Set<string>();
+  for (const line of lines) {
+    if (!line.trim()) continue;
+
+    const cells = splitCsvLine(line);
+    if (cells.length !== headers.length) {
+      throw new Error('Treasury CSV has an invalid row length');
+    }
+
+    const [, month, day, year] = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(cells[date] ?? '') ?? [];
+    const isoDate = TreasuryChartRowDataSchema.shape.date.parse(
+      `${year}-${month?.padStart(2, '0')}-${day?.padStart(2, '0')}`,
+    );
+    if (Number(year) < firstYear || Number(year) > lastYear) {
+      throw new Error(`Treasury CSV contains a date outside ${period}`);
+    }
+    if (seenDates.has(isoDate)) {
+      throw new Error(`Treasury CSV repeats ${isoDate}`);
+    }
+    seenDates.add(isoDate);
+
+    rows.push(TreasuryChartRowDataSchema.parse({
+      'date': isoDate,
+      '3mth': parseYield(cells[threeMonth] ?? ''),
+      '2yr': parseYield(cells[twoYear] ?? ''),
+      '10yr': parseYield(cells[tenYear] ?? ''),
+    }));
   }
-  else return null;
-};
-const toNumber = (value: string): number => {
-  const num = Number(value);
-  return isNaN(num) ? 0 : num; // return 0 for missing values (respecting chart continuity)
-};
-const toIsoString = (mdyy: string) => {
-  if (!mdyy) return '--';
-  // expecting 12/25/90 as M/D/YY
-  // this is the format in csv
-  const [m = NaN, d = NaN, y = NaN] = mdyy.split('/').map(Number);
-
-  // handle 2-digit year — assume 1900s for 90, or 2000s for < current year
-  const fullYear = y < 100 ? (y < 50 ? 2000 + y : 1900 + y) : y;
-
-  const formatted = `${fullYear}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-  return formatted; // "1990-01-02"
-};
-const findValidStartIndex = (from: CalendarDate, arr: TreasuryChartRowData[]) => {
-  const index = arr.findIndex((obj: TreasuryChartRowData) => {
-    const x = parseDate(obj.date);
-    return x.year === from.year
-      && x.month === from.month
-      && x.day === from.day;
-  });
-  if (index >= 0) return index;
-
-  // Stop if beyond last date in array
-  const last = arr.at(-1);
-  if (!last) return -1;
-  const lastDate = parseDate(last.date);
-  if (from.compare(lastDate) > 0) return -1;
-
-  // Try next day
-  const next = from.add({ days: 1 });
-  return findValidStartIndex(next, arr);
+  if (!rows.length) {
+    throw new Error(`Treasury CSV does not contain data for ${period}`);
+  }
+  return rows;
 };
 
-const findValidEndIndex = (to: CalendarDate, arr: TreasuryChartRowData[]) => {
-  const index = arr.findIndex((obj: TreasuryChartRowData) => {
-    const x = parseDate(obj.date);
-    return x.year === to.year
-      && x.month === to.month
-      && x.day === to.day;
-  });
-  if (index >= 0) return index;
+const splitCsvLine = (line: string) => {
+  // Treasury's date and rate columns contain no embedded commas or line breaks.
+  return line.split(',').map(cell => cell.trim().replace(/^"([^"]*)"$/, '$1'));
+};
 
-  // limit guard: Stop if earlier than in array
-  const first = arr[0];
-  if (!first) return -1;
-  const firstDate = parseDate(first.date);
-  if (to.compare(firstDate) < 0) return -1;
-
-  // Try previous day
-  const prev = to.subtract({ days: 1 });
-  return findValidEndIndex(prev, arr);
+const parseYield = (value: string) => {
+  if (!value || value.toLowerCase() === 'n/a') return null;
+  if (!/^-?\d+(?:\.\d+)?$/.test(value)) {
+    throw new Error('Invalid Treasury yield');
+  }
+  return Number(value);
 };
