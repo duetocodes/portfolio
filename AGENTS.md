@@ -45,8 +45,9 @@ This is my personal portfolio site: duetocodes.com
 
 ## Local Production Build and Deployment
 - Build on this machine with Strapi running. Nuxt fetches CMS content during prerendering and includes it in the generated pages and payloads. Vercel serves these pages while the local CMS is offline.
-- Use the linked Vercel project and its local production environment settings to build with `npm exec -- vercel build --prod`. This writes the deployment artifacts to `.vercel/output`.
-- Publish the local build with `npm exec -- vercel deploy --prebuilt --prod`. Strapi content edits go live after a fresh local build and deploy.
+- Clean up generated Nuxt files and caches with `npx nuxt cleanup`.
+- Use the linked Vercel project and its local production environment settings to build with `npx vercel build --prod`. This writes the deployment artifacts to `.vercel/output`.
+- Publish the local build with `npx vercel deploy --prebuilt --prod`. Strapi content edits go live after a fresh local build and deploy.
 
 ## Verification
 - Run `npm run lint` after code changes.
@@ -54,6 +55,22 @@ This is my personal portfolio site: duetocodes.com
 - Run `npm run test:i18n` when changing locale files or user-facing copy. This also runs on every commit through Husky.
 - Run `npm run build` for changes that affect Nuxt config, dependencies, routing, layouts, pages, server routes, or production rendering.
 - The production build prerenders routes and may exercise server-side content fetching. If it fails, distinguish code failures from missing environment variables or unavailable external services.
+
+## Project-specific verification
+
+Apply the checklist for each feature the change affects. Report which cases were verified, whether they used live data or fixtures, and any gaps in verification. Add a regression test for a specific failure when existing tests would miss it.
+
+### Treasury Yield Visualiser
+
+- Exercise both Year and Month modes with historical, recent, and cross-year ranges, including the 2023–2024 archive boundary. Confirm the 3-month, 2-year, and 10-year yields and spread view use dates in chronological order, with each published date appearing once.
+- Simulate January before Treasury's first release. A range spanning the year boundary shows verified observations through the latest published date, and a January-only range shows **No data**. Confirm **Data through** matches the last plotted observation.
+- Simulate a missing published date, a missing or disagreeing yield, an upstream failure, and a chart-render failure. Confirm the chart stays hidden, the app displays the `AppError` panel, and **Try Again** restores the chart after recovery.
+
+### Currency Converter
+
+- Use known rates to check the calculation, the displayed rounding, and the rate shown after swapping source and target. Include a source currency that does not support decimal input.
+- Change the amount and switch currency pairs in quick succession. Confirm the result follows the latest inputs even when an earlier request finishes later.
+- Simulate failures from both Wise endpoints. Confirm the app surfaces the error, offers a retry, and shows the correct conversion after recovery.
 
 ## Architecture
 - `app/app.vue` owns the global shell, navigation, locale-aware headings, global metadata, and schema.org person data.
@@ -68,7 +85,7 @@ This is my personal portfolio site: duetocodes.com
 - Cloudinary serves portfolio images and tech stack icons. Configure `NUXT_PUBLIC_CLOUDINARY_CLOUD_NAME`.
 - Wise backs the currency converter through `/api/wise-currencies` and `/api/wise-rates`. Configure `NUXT_WISE_SANDBOX_API_BASE` and `NUXT_WISE_SANDBOX_READ_ONLY_TOKEN`.
 - OpenAI backs the typing-game passage and coaching feedback routes. Configure `NUXT_OPENAI_API_KEY` for the build and runtime. Prerendering the typing game fetches its starting passage.
-- The treasury-yield visualiser fetches historical CSV data and scrapes recent yield data from `home.treasury.gov`.
+- The Treasury Yield Visualiser fetches official CSVs from `home.treasury.gov`, verifies observations against Treasury's reference CSVs, and uses the latest published date as the cutoff.
 - Cloudflare Turnstile uses `NUXT_PUBLIC_TURNSTILE_SITE_KEY` for the widget and `NUXT_TURNSTILE_SECRET_KEY` for server-side verification.
 
 ## SEO Rules

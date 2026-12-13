@@ -67,6 +67,7 @@
   "DecimalsAreNotSupportedForCurrency": "Decimals are not supported for {currency}",
   "Loading": "Loading",
   "NoData": "No data",
+  "DataThrough": "Data through {date}",
   "List": "List",
   "Rates": "Rates",
   "ItemNotFound": "{item} not found",

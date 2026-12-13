@@ -67,6 +67,7 @@
   "DecimalsAreNotSupportedForCurrency": "{currency} için ondalık basamaklar desteklenmez",
   "Loading": "Yükleniyor",
   "NoData": "Veri yok",
+  "DataThrough": "Verilerin son tarihi {date}",
   "List": "Liste",
   "Rates": "Kurlar",
   "ItemNotFound": "{item} bulunamadı",
